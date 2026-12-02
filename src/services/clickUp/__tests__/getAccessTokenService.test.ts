@@ -28,6 +28,7 @@ describe("getAccessTokenService", () => {
     expect(search).not.toMatch(/client_secret|client_id|code/);
     expect(options.method).toBe("POST");
     expect(options.headers).toMatchObject({ "Content-Type": "application/json" });
+    expect(options.headers).not.toHaveProperty("Authorization");
     expect(JSON.parse(options.body as string)).toEqual({
       code: "abc123",
       client_id: "__client_id__",

@@ -12,6 +12,7 @@ const baseRequest: Request = async (client, {
   method = "GET",
   queryParams = {},
   headers: customHeaders,
+  auth = true,
 }) => {
   const dpFetch = await proxyFetch(client);
 
@@ -23,7 +24,7 @@ const baseRequest: Request = async (client, {
     method,
     headers: {
       // ClickUp expects OAuth access tokens as a Bearer token
-      "Authorization": `Bearer ${placeholders.TOKEN}`,
+      ...(auth ? { "Authorization": `Bearer ${placeholders.TOKEN}` } : {}),
       ...customHeaders,
     },
   };

@@ -67,6 +67,7 @@ describe("ClickUp API compliance", () => {
   test.each([
     [401, JSON.stringify({ err: "Oauth token not found", ECODE: "OAUTH_019" }), 1],
     [400, JSON.stringify({ err: "Authorization header required", ECODE: "OAUTH_017" }), 1],
+    [401, JSON.stringify({ err: "Team not authorized", ECODE: "OAUTH_027" }), 0],
     [404, "404 page not found", 0],
   ])("should notify auth error listeners for a %p response only when the token is rejected", async (status, body, calls) => {
     const listener = jest.fn();
@@ -80,11 +81,20 @@ describe("ClickUp API compliance", () => {
   });
 
   test.each([
-    [new ClickUpError({ status: 401, data: { err: "Oauth token not found", ECODE: "OAUTH_019" } }), true],
-    [new ClickUpError({ status: 400, data: { err: "Authorization header required", ECODE: "OAUTH_017" } }), true],
-    [new ClickUpError({ status: 404, data: { err: "Task not found", ECODE: "ITEM_015" } }), false],
-    [new Error("network"), false],
-  ])("isAuthError(%p) should be %p", (error, expected) => {
-    expect(isAuthError(error)).toBe(expected);
+    ["OAUTH_017", 400, "Authorization header required", true],
+    ["OAUTH_019", 401, "Oauth token not found", true],
+    ["OAUTH_021", 401, "Token not found", true],
+    ["OAUTH_025", 401, "Token not found", true],
+    ["OAUTH_077", 401, "Token not found", true],
+    ["OAUTH_023", 401, "Team not authorized", false],
+    ["OAUTH_027", 401, "Team not authorized", false],
+    ["OAUTH_011", 401, "Invalid client credentials", false],
+    ["ITEM_015", 404, "Task not found", false],
+  ])("isAuthError for %s (HTTP %p, %s) should be %p", (ECODE, status, err, expected) => {
+    expect(isAuthError(new ClickUpError({ status, data: { err, ECODE } }))).toBe(expected);
+  });
+
+  test("isAuthError should be false for errors that are not from ClickUp", () => {
+    expect(isAuthError(new Error("network"))).toBe(false);
   });
 });
