@@ -25,6 +25,8 @@ export type RequestParams = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any,
   headers?: Dict<string>,
+  /** Send the agent's ClickUp access token (default true) */
+  auth?: boolean,
   queryParams?: string|Dict<string>|ParamKeyValuePair[],
 };
 
